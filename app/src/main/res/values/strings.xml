@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Shadow Block</string>
+    <string name="error_title">Bağlantı Hatası</string>
+    <string name="error_default_message">Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="action_retry">Tekrar Dene</string>
+    <string name="loading_game">Yükleniyor…</string>
+    <string name="close_popup_desc">Pencereyi kapat</string>
+    <string name="app_logo_desc">Shadow Block simgesi</string>
+</resources>

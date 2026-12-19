@@ -1,0 +1,6 @@
+{
+  "name": "Shadow Block",
+  "description": "High-performance hybrid app wrapper for Shadow Block with smart URL routing for secure authentication and external ad redirection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
