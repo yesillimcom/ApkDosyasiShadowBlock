@@ -30,16 +30,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
@@ -142,16 +149,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.dark(Color.BLACK),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
-        hideSystemBars()
+        configureSystemBars()
 
         setContent {
             MyApplicationTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
+                    color = ComposeColor.Black,
                 ) {
                     ShadowBlockApp()
                 }
@@ -162,15 +169,17 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            hideSystemBars()
+            configureSystemBars()
         }
     }
 
-    private fun hideSystemBars() {
+    private fun configureSystemBars() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
+        controller.isAppearanceLightStatusBars = false
+        controller.show(WindowInsetsCompat.Type.statusBars())
+        controller.hide(WindowInsetsCompat.Type.navigationBars())
     }
 }
 
@@ -251,12 +260,26 @@ fun ShadowBlockApp() {
         }
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .displayCutoutPadding(),
+            .background(ComposeColor.Black),
     ) {
+        // Solid black status bar strip so clock and system icons stay clearly visible
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ComposeColor.Black)
+                .windowInsetsTopHeight(WindowInsets.statusBars),
+        )
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+        ) {
         // Fullscreen native game WebView — no URL bar or browser chrome
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -391,7 +414,7 @@ fun ShadowBlockApp() {
         )
 
         // Subtle top progress indicator only while actively loading after initial splash
-        AnimatedVisibility(
+        androidx.compose.animation.AnimatedVisibility(
             visible = isLoading && !isInitialLoad && !hasError,
             enter = fadeIn(),
             exit = fadeOut(),
@@ -448,7 +471,7 @@ fun ShadowBlockApp() {
         }
 
         // Native dark launch splash overlay until first page load finishes
-        AnimatedVisibility(
+        androidx.compose.animation.AnimatedVisibility(
             visible = isInitialLoad && !hasError,
             enter = fadeIn(),
             exit = fadeOut(),
@@ -538,6 +561,7 @@ fun ShadowBlockApp() {
                     Text(stringResource(R.string.action_retry))
                 }
             }
+        }
         }
     }
 }
