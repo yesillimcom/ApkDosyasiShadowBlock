@@ -143,6 +143,10 @@ private fun configureGameWebView(webView: WebView) {
     val cookieManager = CookieManager.getInstance()
     cookieManager.setAcceptCookie(true)
     cookieManager.setAcceptThirdPartyCookies(webView, true)
+
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        webView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+    }
 }
 
 class MainActivity : ComponentActivity() {
